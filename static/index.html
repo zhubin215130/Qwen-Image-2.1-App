@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qwen Image Studio</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><div><strong>Qwen Image Studio</strong><small>本地 AI 图像工作台</small></div></div>
+      <div id="modelBadge" class="model-badge"><span class="dot"></span><span>正在检查模型</span></div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <div class="eyebrow">CREATE · COMPOSE · REFINE</div>
+        <h1>把想象，变成画面<span>。</span></h1>
+        <p>使用 Qwen-Image-2.1 在本地创作。写下画面描述，也可以上传多张图片作为人物、物品、场景或风格参考。</p>
+      </div>
+
+      <div class="workspace">
+        <section class="editor panel">
+          <div class="section-heading"><div><span class="section-index">01</span><h2>创作描述</h2></div><span class="tag">必填</span></div>
+          <label for="prompt" class="field-label">提示词</label>
+          <textarea id="prompt" maxlength="5000" placeholder="描述你想生成的画面。例如：图1中的人物穿着图2中的外套，站在图3的海边，黄昏逆光，写实摄影，保留人物面部特征。"></textarea>
+          <div class="field-foot"><span>可用“图1、图2…”指定每张参考图的用途</span><span id="promptCount">0 / 5000</span></div>
+
+          <div class="divider"></div>
+          <div class="section-heading"><div><span class="section-index">02</span><h2>参考图片</h2></div><span id="refCount" class="tag">0 / 10</span></div>
+          <input id="fileInput" type="file" accept="image/*" multiple hidden>
+          <button id="dropZone" class="drop-zone" type="button">
+            <span class="upload-icon">＋</span>
+            <strong>点击或拖入参考图片</strong>
+            <span>最多 10 张，每张不超过 20 MB</span>
+          </button>
+          <div id="refList" class="ref-list"></div>
+          <div class="hint"><span>✳</span><span>图片从左到右依次对应图1、图2……。调整顺序后，提示词中的编号也要同步修改。</span></div>
+
+          <div class="divider"></div>
+          <div class="section-heading"><div><span class="section-index">03</span><h2>生成设置</h2></div><span class="tag subtle">高级参数</span></div>
+          <div class="settings-grid">
+            <div class="field"><label for="ratio">画面比例</label><select id="ratio"><option>1:1</option><option>4:3</option><option>3:4</option><option>3:2</option><option>2:3</option><option>16:9</option><option>9:16</option></select></div>
+            <div class="field"><label for="resolution">分辨率</label><select id="resolution"><option>1K</option><option>2K</option></select></div>
+            <div class="field full"><label for="reference_resolution">参考图细节</label><select id="reference_resolution"><option value="512">标准 · 512</option><option value="768">精细 · 768</option><option value="1024">最高 · 1024</option></select><small>参考图越清晰，占用显存越高；多图时建议使用标准。</small></div>
+            <div class="field"><label for="steps">采样步数 <span id="stepsValue">40</span></label><input id="steps" type="range" min="10" max="80" value="40"></div>
+            <div class="field"><label for="seed">随机种子</label><input id="seed" type="number" min="-1" max="4294967295" value="-1" placeholder="-1 为随机"></div>
+            <div class="field full"><label for="cfg">引导强度 <span id="cfgValue">1.0</span></label><input id="cfg" type="range" min="1" max="5" step="0.1" value="1"><small>默认 1.0；大于 1 时启用负面提示词，但生成会更慢。</small></div>
+            <div class="field full"><label for="negative">负面提示词 <span class="muted">可选</span></label><textarea id="negative" rows="2" maxlength="5000" placeholder="不想出现的元素，例如：模糊、低质量、文字错误"></textarea></div>
+            <label class="switch-row full"><div><strong>透明背景</strong><small>适合贴纸、图标和独立素材，导出为 PNG</small></div><span class="switch"><input id="transparent" type="checkbox"><span class="slider"></span></span></label>
+          </div>
+          <button id="generate" class="generate-button" type="button"><span>✦</span> 开始生成 <span class="arrow">↗</span></button>
+          <p id="formError" class="error-text" role="alert"></p>
+        </section>
+
+        <section class="output panel">
+          <div class="section-heading"><div><span class="section-index">04</span><h2>生成结果</h2></div><span id="resultBadge" class="tag subtle">等待创作</span></div>
+          <div id="canvas" class="canvas">
+            <div id="emptyState" class="empty-state"><div class="empty-art"><span>✧</span><span>✦</span><span>✧</span></div><h3>你的作品将在这里出现</h3><p>输入描述并点击“开始生成”</p></div>
+            <div id="workingState" class="working-state hidden"><div class="spinner"></div><h3 id="workingTitle">正在准备</h3><p id="workingMessage">模型加载中，请稍候…</p><div class="progress-track"><div id="progressBar"></div></div><span id="progressText">0%</span></div>
+            <img id="resultImage" class="result-image hidden" alt="生成结果">
+          </div>
+          <div id="resultActions" class="result-actions hidden"><div><strong id="resultTitle">已完成</strong><small id="resultMeta"></small></div><a id="download" class="download-button" download>下载 PNG ↓</a></div>
+          <div class="tips"><strong>让多图参考更准确</strong><p>在提示词中说明每张图的角色，例如：“保留图1的人物，使用图2的服装和图3的背景”。</p></div>
+        </section>
+      </div>
+    </main>
+    <footer>本地运行 · Qwen-Image-2.1 · 生成文件保存在本机</footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
